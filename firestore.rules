@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// =============================================================================
+// MasjidKu — Aturan Keamanan Firestore
+// Prinsip: semua data publik boleh DIBACA siapa saja (read: true),
+// tetapi semua operasi TULIS (create/update/delete) WAJIB login admin
+// (request.auth != null).
+//
+// Deploy:  firebase deploy --only firestore:rules
+// =============================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Mutasi kas: pemasukan & pengeluaran
+    match /transaksi_kas/{transaksiId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Jadwal kegiatan & agenda rutin
+    match /jadwal_kegiatan/{jadwalId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Profil mushala, rekening infaq, kepengurusan, & informasi layanan
+    match /pengaturan/{dokumenId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Galeri foto kegiatan
+    match /galeri/{galeriId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Peminjaman inventaris
+    match /peminjaman_inventaris/{pinjamId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Semua path lain tertutup secara default (deny by default).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
